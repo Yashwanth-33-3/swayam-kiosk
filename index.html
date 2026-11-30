@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SWAYAM — Indian Railways Self-Service Voice Ticketing Kiosk</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-workspace" id="appWorkspace">
+    <!-- AUTHENTIC MAIN KIOSK FRAME -->
+    <div class="kiosk-shell" id="kioskShell">
+      <!-- HEADER BRANDING -->
+      <header class="kiosk-header">
+        <div class="brand-cluster">
+          <!-- Custom Inline SVG Indian Railways Crest -->
+          <svg class="ir-crest" viewBox="0 0 120 120" width="68" height="68" role="img" aria-label="Indian Railways Crest">
+            <defs>
+              <path id="topArc" d="M 18,60 A 42,42 0 1,1 102,60" />
+              <path id="bottomArc" d="M 104,64 A 44,44 0 1,1 16,64" />
+            </defs>
+            <circle cx="60" cy="60" r="57" fill="#003399" stroke="#FFFFFF" stroke-width="2.5" />
+            <circle cx="60" cy="60" r="49" fill="none" stroke="#D32F2F" stroke-width="5.5" />
+            <circle cx="60" cy="60" r="35" fill="#002266" stroke="#FFFFFF" stroke-width="1.8" />
+            <g fill="#FFB800">
+              <circle cx="60" cy="11" r="1.8" />
+              <circle cx="78.7" cy="14.7" r="1.8" />
+              <circle cx="94.6" cy="25.4" r="1.8" />
+              <circle cx="105.3" cy="41.3" r="1.8" />
+              <circle cx="109" cy="60" r="1.8" />
+              <circle cx="105.3" cy="78.7" r="1.8" />
+              <circle cx="94.6" cy="94.6" r="1.8" />
+              <circle cx="78.7" cy="105.3" r="1.8" />
+              <circle cx="60" cy="109" r="1.8" />
+              <circle cx="41.3" cy="105.3" r="1.8" />
+              <circle cx="25.4" cy="94.6" r="1.8" />
+              <circle cx="14.7" cy="78.7" r="1.8" />
+              <circle cx="11" cy="60" r="1.8" />
+              <circle cx="14.7" cy="41.3" r="1.8" />
+              <circle cx="25.4" cy="25.4" r="1.8" />
+              <circle cx="41.3" cy="14.7" r="1.8" />
+            </g>
+            <text fill="#FFFFFF" font-size="8.2" font-weight="800" letter-spacing="1.4" font-family="system-ui, sans-serif">
+              <textPath href="#topArc" startOffset="50%" text-anchor="middle">INDIAN RAILWAYS</textPath>
+            </text>
+            <g transform="translate(60,62)">
+              <path d="M-8,-22 L0,-27 L8,-22 M-5,-22 L5,-22" fill="none" stroke="#FFB800" stroke-width="1.8" stroke-linecap="round" />
+              <rect x="-15" y="-18" width="30" height="27" rx="5" fill="#FFFFFF" />
+              <rect x="-15" y="-2" width="30" height="5" fill="#D32F2F" />
+              <rect x="-11" y="-14" width="9" height="8" rx="1.5" fill="#003399" />
+              <rect x="2" y="-14" width="9" height="8" rx="1.5" fill="#003399" />
+              <circle cx="0" cy="-16" r="2.2" fill="#FFB800" />
+              <circle cx="-10" cy="6" r="2" fill="#FFB800" />
+              <circle cx="10" cy="6" r="2" fill="#FFB800" />
+              <rect x="-5" y="5" width="10" height="4" rx="1" fill="#003399" />
+              <path d="M-16,10 L16,10 L19,16 L-19,16 Z" fill="#FFB800" />
+              <line x1="-22" y1="18" x2="22" y2="18" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+            </g>
+            <text fill="#FFB800" font-size="6.8" font-weight="800" letter-spacing="1.2" font-family="system-ui, sans-serif">
+              <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">• SWAYAM UTS •</textPath>
+            </text>
+          </svg>
+
+          <div class="wordmark-block">
+            <div class="wordmark-row">
+              <h1 class="brand-title">SWAYAM</h1>
+              <span class="uts-badge">UTS VOICE KIOSK</span>
+            </div>
+            <p class="brand-subtitle">Self-Service Voice Ticketing • Unreserved General Class</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <button type="button" class="terminate-btn hidden" id="btnTerminate" aria-label="Terminate Session">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <rect x="9" y="9" width="6" height="6" fill="currentColor" stroke="none" />
+            </svg>
+            <span>TERMINATE SESSION</span>
+          </button>
+
+          <div class="origin-badge" title="Current Kiosk Station">
+            <span class="origin-dot"></span>
+            <span class="origin-label">SECUNDERABAD JN</span>
+            <span class="origin-code">SC</span>
+          </div>
+
+          <div class="clock-box" id="liveClock" aria-live="off">
+            <span class="clock-time" id="clockTime">--:--</span>
+            <span class="clock-date" id="clockDate">---</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- STEP PROGRESS BAR -->
+      <nav class="step-strip" aria-label="Booking Progress">
+        <div class="step-pill active" data-step="1"><span class="step-num">1</span> Language</div>
+        <div class="step-pill" data-step="2"><span class="step-num">2</span> Destination &amp; Count</div>
+        <div class="step-pill" data-step="3"><span class="step-num">3</span> Train</div>
+        <div class="step-pill" data-step="4"><span class="step-num">4</span> Confirm</div>
+        <div class="step-pill" data-step="5"><span class="step-num">5</span> Pay</div>
+        <div class="step-pill" data-step="6"><span class="step-num">6</span> Ticket</div>
+      </nav>
+
+      <!-- MAIN KIOSK DISPLAY (CENTER STAGE) -->
+      <main class="kiosk-stage">
+        <!-- Audio State & Waveform Panel -->
+        <section class="audio-banner" aria-live="polite">
+          <div class="status-cluster">
+            <span class="status-pill status-idle" id="audioStatePill">
+              <span class="status-dot"></span>
+              <span id="audioStateText">IDLE</span>
+            </span>
+            <span class="lang-lock-badge" id="langLockBadge">LANG: AUTO</span>
+            <span class="tts-rate-badge hidden" id="ttsRateBadge">SLOW CLARITY 0.8x</span>
+            <span class="noise-warn-badge hidden" id="noiseWarnBadge">HIGH STATION NOISE</span>
+          </div>
+          <div class="waveform-wrap">
+            <canvas id="waveformCanvas" width="520" height="72" aria-hidden="true"></canvas>
+          </div>
+        </section>
+
+        <!-- Live Transcript Box -->
+        <section class="transcript-card">
+          <div class="transcript-row kiosk-says-row">
+            <div class="transcript-tag tag-kiosk">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+              <span>KIOSK SAYS</span>
+            </div>
+            <div class="transcript-content">
+              <p class="kiosk-primary-text" id="kioskSaysPrimary">Press the Microphone button and speak in Telugu, Hindi, Tamil, or English.</p>
+              <p class="kiosk-subtitle-text" id="kioskSaysSubtitle">Tap the blue MIC button below to start buying your unreserved ticket.</p>
+            </div>
+          </div>
+
+          <div class="transcript-divider"></div>
+
+          <div class="transcript-row you-said-row">
+            <div class="transcript-tag tag-user">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg>
+              <span>YOU SAID</span>
+            </div>
+            <div class="transcript-content">
+              <p class="user-transcript-text" id="youSaidText">Waiting for voice input...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Center Grid: Dynamic Journey Summary + Payment / Ticket / Context Card -->
+        <div class="stage-grid">
+          <!-- Dynamic Journey Summary Card -->
+          <section class="slate-card journey-card" aria-label="Journey Summary">
+            <div class="card-header-row">
+              <h2 class="card-heading">JOURNEY SUMMARY</h2>
+              <span class="class-badge">II • GENERAL UNRESERVED</span>
+            </div>
+
+            <!-- Route Banner -->
+            <div class="route-banner">
+              <div class="station-box origin-box">
+                <span class="station-role">FROM</span>
+                <span class="station-code">SC</span>
+                <span class="station-name">Secunderabad</span>
+              </div>
+
+              <div class="route-arrow" aria-hidden="true">
+                <svg viewBox="0 0 64 24" width="60" height="26" fill="none">
+                  <line x1="2" y1="12" x2="54" y2="12" stroke="#FFB800" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 4" />
+                  <path d="M48 5 L58 12 L48 19" stroke="#FFB800" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+
+              <div class="station-box dest-box" id="destBox">
+                <span class="station-role">TO</span>
+                <span class="station-code" id="summaryDestCode">---</span>
+                <span class="station-name" id="summaryDestName">Speak Destination</span>
+              </div>
+            </div>
+
+            <!-- Key Metrics Grid -->
+            <div class="journey-metrics">
+              <div class="metric-tile">
+                <div class="metric-icon icon-train">
+                  <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="4" y="3" width="16" height="15" rx="3" />
+                    <path d="M4 11h16" />
+                    <circle cx="8" cy="15" r="1" fill="currentColor" />
+                    <circle cx="16" cy="15" r="1" fill="currentColor" />
+                    <path d="M7 18l-2 3M17 18l2 3" />
+                  </svg>
+                </div>
+                <div class="metric-body">
+                  <span class="metric-label">TRAIN &amp; DEPARTURE</span>
+                  <span class="metric-value" id="summaryTrain">Not Selected</span>
+                </div>
+              </div>
+
+              <div class="metric-tile">
+                <div class="metric-icon icon-platform">
+                  <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="3" y="4" width="18" height="14" rx="2" />
+                    <path d="M3 14h18" />
+                    <path d="M7 20h10" />
+                  </svg>
+                </div>
+                <div class="metric-body">
+                  <span class="metric-label">PLATFORM</span>
+                  <span class="metric-value amber-text" id="summaryPlatform">--</span>
+                </div>
+              </div>
+
+              <div class="metric-tile">
+                <div class="metric-icon icon-count">
+                  <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </div>
+                <div class="metric-body">
+                  <span class="metric-label">TICKETS</span>
+                  <span class="metric-value" id="summaryCount">--</span>
+                </div>
+              </div>
+
+              <div class="metric-tile metric-fare-tile">
+                <div class="metric-icon icon-fare">
+                  <span class="rupee-glyph">₹</span>
+                </div>
+                <div class="metric-body">
+                  <span class="metric-label">TOTAL FARE</span>
+                  <span class="metric-value fare-big" id="summaryFare">₹0</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Dynamic Context / Payment / UTS Ticket Panel -->
+          <section class="slate-card action-panel" id="actionPanel" aria-label="Options, Payment, and Ticket Output">
+            <!-- Mode 1: Idle / Guidance / Train Options / Guided Fallback -->
+            <div class="panel-mode" id="panelAssist">
+              <div class="card-header-row">
+                <h2 class="card-heading" id="assistHeading">POPULAR ROUTES FROM SC</h2>
+                <span class="assist-hint" id="assistHint">VOICE OR BUTTONS</span>
+              </div>
+              <div class="assist-list" id="assistList"></div>
+            </div>
+
+            <!-- Mode 2: Payment (UPI QR + Cash) -->
+            <div class="panel-mode hidden" id="panelPayment">
+              <div class="card-header-row">
+                <h2 class="card-heading">PAY FOR TICKET</h2>
+                <span class="fare-due-pill" id="paymentDuePill">₹0 DUE</span>
+              </div>
+
+              <div class="payment-grid">
+                <div class="qr-card">
+                  <div class="qr-frame" id="upiQrContainer" aria-label="UPI Payment QR Code"></div>
+                  <span class="qr-caption">Scan with any UPI App</span>
+                </div>
+
+                <div class="payment-actions">
+                  <div class="payment-amount-box">
+                    <span class="pay-label">TOTAL PAYABLE</span>
+                    <span class="pay-amount" id="paymentAmountText">₹0</span>
+                  </div>
+
+                  <button type="button" class="pay-btn pay-upi-btn" id="payUpiBtn">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <rect x="3" y="3" width="7" height="7" />
+                      <rect x="14" y="3" width="7" height="7" />
+                      <rect x="3" y="14" width="7" height="7" />
+                      <path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 20h2" />
+                    </svg>
+                    <span>Pay via UPI</span>
+                  </button>
+
+                  <button type="button" class="pay-btn pay-cash-btn" id="payCashBtn">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <rect x="2" y="6" width="20" height="12" rx="2" />
+                      <circle cx="12" cy="12" r="2.5" />
+                      <path d="M6 12h.01M18 12h.01" />
+                    </svg>
+                    <span id="payCashBtnLabel">Insert ₹200 Cash</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mode 3: Authentic Indian Railways UTS Unreserved Ticket -->
+            <div class="panel-mode hidden" id="panelTicket">
+              <div class="uts-ticket" id="utsTicket">
+                <div class="uts-header">
+                  <div class="uts-header-left">
+                    <span class="uts-ir-title">INDIAN RAILWAYS • UTS</span>
+                    <span class="uts-sub">UNRESERVED JOURNEY TICKET (II)</span>
+                  </div>
+                  <div class="uts-header-right">
+                    <span class="uts-ticket-no" id="utsTicketNo">UTS-849201</span>
+                    <span class="uts-stamp">ISSUED</span>
+                  </div>
+                </div>
+
+                <div class="uts-route-row">
+                  <div class="uts-station">
+                    <span class="uts-code">SC</span>
+                    <span class="uts-name">SECUNDERABAD</span>
+                  </div>
+                  <span class="uts-arrow">➔</span>
+                  <div class="uts-station">
+                    <span class="uts-code" id="utsDestCode">BZA</span>
+                    <span class="uts-name" id="utsDestName">VIJAYAWADA</span>
+                  </div>
+                </div>
+
+                <div class="uts-details-grid">
+                  <div><span class="uts-k">TRAIN</span><span class="uts-v" id="utsTrain">--</span></div>
+                  <div><span class="uts-k">PLATFORM</span><span class="uts-v" id="utsPlatform">PF 4</span></div>
+                  <div><span class="uts-k">PASSENGERS</span><span class="uts-v" id="utsAdults">2 ADULT</span></div>
+                  <div><span class="uts-k">FARE PAID</span><span class="uts-v" id="utsFarePaid">₹180</span></div>
+                  <div><span class="uts-k">PAYMENT</span><span class="uts-v" id="utsPayMode">CASH ₹200</span></div>
+                  <div><span class="uts-k">CHANGE</span><span class="uts-v uts-change" id="utsChange">₹20</span></div>
+                </div>
+
+                <div class="uts-footer">
+                  <div class="uts-qr-mini" id="utsTicketQr"></div>
+                  <div class="uts-barcode-wrap">
+                    <div class="uts-barcode" id="utsBarcode" aria-hidden="true"></div>
+                    <span class="uts-valid-msg" id="utsTimestamp">VALID FOR TODAY • HAPPY JOURNEY</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="reset-countdown-wrap">
+                <div class="reset-countdown-label">
+                  <span>Returning to home screen in <strong id="resetSeconds">10</strong>s...</span>
+                  <button type="button" class="reset-now-btn" id="resetNowBtn">Done / New Ticket</button>
+                </div>
+                <div class="reset-progress-track">
+                  <div class="reset-progress-bar" id="resetProgressBar"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- GUIDED FALLBACK EXIT POPUP MODAL -->
+        <div class="kiosk-overlay hidden" id="fallbackExitModal" role="dialog" aria-modal="true" aria-labelledby="fallbackModalTitle">
+          <div class="overlay-card modal-alert-card">
+            <div class="overlay-icon-circle alert-icon-circle">
+              <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </div>
+            <h2 class="overlay-title" id="fallbackModalTitle">Destination Not Matched</h2>
+            <p class="overlay-message" id="fallbackModalMessage">None of the popular stations matched your destination. Please speak your destination station name clearly, or press Terminate Session to start over.</p>
+            <div class="overlay-actions">
+              <button type="button" class="overlay-primary-btn" id="fallbackSpeakNowBtn">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" y1="19" x2="12" y2="23" />
+                </svg>
+                <span>Speak Destination Now</span>
+              </button>
+            </div>
+            <p class="overlay-timer-hint">Returning to Step 2 automatically in <strong id="fallbackCountdownText">3.5</strong>s</p>
+          </div>
+        </div>
+
+        <!-- TERMINATE CONFIRMATION MODAL -->
+        <div class="kiosk-overlay hidden" id="terminateConfirmModal" role="dialog" aria-modal="true" aria-labelledby="terminateConfirmTitle">
+          <div class="overlay-card modal-terminated-card">
+            <div class="overlay-icon-circle terminated-icon-circle">
+              <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            </div>
+            <h2 class="overlay-title" id="terminateConfirmTitle">Terminate Session?</h2>
+            <p class="overlay-message" id="terminateConfirmMessage">Are you sure you want to terminate this session and cancel your booking? Say Yes or press the green Yes button to terminate, or No to continue.</p>
+          </div>
+        </div>
+
+        <!-- SESSION TERMINATED CONFIRMATION CARD -->
+        <div class="kiosk-overlay hidden" id="terminatedOverlay" role="status" aria-live="assertive" aria-labelledby="terminatedTitle">
+          <div class="overlay-card modal-terminated-card">
+            <div class="overlay-icon-circle terminated-icon-circle">
+              <svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <h2 class="overlay-title" id="terminatedTitle">Session Terminated</h2>
+            <p class="overlay-message" id="terminatedMessage">Session terminated. Your booking has been cancelled. Returning to the start screen.</p>
+            <div class="terminate-countdown-wrap">
+              <div class="reset-progress-track">
+                <div class="terminate-progress-bar" id="terminateProgressBar"></div>
+              </div>
+              <div class="terminate-footer-row">
+                <span>Resetting in <strong id="terminateCountdownSeconds">2.5</strong>s</span>
+                <button type="button" class="reset-now-btn" id="terminateReturnNowBtn">Return Now</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- BOTTOM TACTILE CONTROL DECK (3 OVERSIZED PHYSICAL-STYLE BUTTONS) -->
+      <footer class="tactile-deck" aria-label="Physical Kiosk Control Buttons">
+        <button type="button" class="tactile-btn btn-mic" id="btnMic" aria-pressed="false">
+          <span class="mic-ring"></span>
+          <span class="btn-icon-circle">
+            <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="8" y1="23" x2="16" y2="23" />
+            </svg>
+          </span>
+          <span class="btn-labels">
+            <span class="btn-main-label" id="btnMicLabel">MIC ON / OFF</span>
+            <span class="btn-sub-label" id="btnMicSub">Tap to Speak</span>
+          </span>
+        </button>
+
+        <button type="button" class="tactile-btn btn-yes" id="btnYes">
+          <span class="btn-icon-circle">
+            <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+          <span class="btn-labels">
+            <span class="btn-main-label">YES</span>
+            <span class="btn-sub-label">Avunu • Haan • Aamam</span>
+          </span>
+        </button>
+
+        <button type="button" class="tactile-btn btn-no" id="btnNo">
+          <span class="btn-icon-circle">
+            <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </span>
+          <span class="btn-labels">
+            <span class="btn-main-label">NO</span>
+            <span class="btn-sub-label">Kaadu • Nahi • Illai</span>
+          </span>
+        </button>
+      </footer>
+    </div>
+
+    <!-- DETACHED PROTOTYPE TESTING SIDE PANEL -->
+    <aside class="demo-side-panel" id="demoSidePanel" aria-label="Prototype Testing Controls">
+      <div class="demo-panel-header">
+        <div class="demo-title-group">
+          <span class="demo-badge">DEMO ONLY</span>
+          <h2 class="demo-panel-title">Prototype Controls</h2>
+        </div>
+        <button type="button" class="demo-collapse-btn" id="demoToggleBtn" aria-expanded="true" title="Collapse or expand demo panel">
+          <span id="demoToggleIcon">▶</span>
+        </button>
+      </div>
+
+      <div class="demo-panel-body" id="demoPanelBody">
+        <div class="demo-section">
+          <span class="demo-section-label">Environment</span>
+          <label class="noise-toggle" for="noiseToggle">
+            <input type="checkbox" id="noiseToggle" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span class="toggle-text">Simulate Station Noise</span>
+          </label>
+        </div>
+
+        <div class="demo-section">
+          <label for="langOverride" class="demo-section-label">Language Override</label>
+          <select id="langOverride" class="lang-select">
+            <option value="auto">Auto</option>
+            <option value="te">Telugu (తెలుగు)</option>
+            <option value="hi">Hindi (हिन्दी)</option>
+            <option value="ta">Tamil (தமிழ்)</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+
+        <div class="demo-section">
+          <span class="demo-section-label">Quick Voice Simulator</span>
+          <div class="simulator-pills" id="simulatorPills">
+            <button type="button" class="sim-pill" data-utterance="Telugu">"Telugu"</button>
+            <button type="button" class="sim-pill" data-utterance="Next vachhe Vijayawada train ki two tickets">"Next vachhe Vijayawada train ki two tickets"</button>
+            <button type="button" class="sim-pill" data-utterance="Secunderabad se Warangal ek ticket">"Secunderabad se Warangal ek ticket"</button>
+            <button type="button" class="sim-pill" data-utterance="Adutha Tirupati train rendu ticket">"Adutha Tirupati train rendu ticket"</button>
+            <button type="button" class="sim-pill sim-pill-yes" data-utterance="Yes">"Yes"</button>
+            <button type="button" class="sim-pill sim-pill-no" data-utterance="No">"No"</button>
+            <button type="button" class="sim-pill sim-pill-warn" data-utterance="Unrecognized mumble">"Unrecognized mumble"</button>
+            <button type="button" class="sim-pill sim-pill-danger" data-utterance="Terminate session">"Terminate session"</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="src/data.js"></script>
+  <script src="src/nlp.js"></script>
+  <script src="src/qr.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
